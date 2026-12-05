@@ -1,0 +1,10 @@
+chromadb
+pypdf
+sentence-transformers
+groq
+python-dotenv
+fastapi
+uvicorn[standard]
+fastapi
+python-multipart
+rank_bm25
