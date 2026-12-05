@@ -7,7 +7,4 @@ fastapi
 uvicorn[standard]
 fastapi
 python-multipart
-<<<<<<< HEAD
 rank_bm25
-=======
->>>>>>> ee4b3754dc03a171c2fb3c3c644a2fe4739e6cb1
