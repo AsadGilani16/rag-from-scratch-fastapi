@@ -4,9 +4,12 @@ import os
 from dotenv import load_dotenv
 from groq import Groq
 import io
+<<<<<<< HEAD
 from rank_bm25 import BM25Okapi
 import json
 import re
+=======
+>>>>>>> ee4b3754dc03a171c2fb3c3c644a2fe4739e6cb1
 
 load_dotenv()
 groq_client = Groq(api_key=os.getenv("GROQ_API_KEY"))
@@ -15,13 +18,19 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.abspath(
     os.path.join(BASE_DIR, "..", "02_vector_database", "my_chroma_db")
 )
+<<<<<<< HEAD
 BM25_STORE_PATH = os.path.join(os.path.dirname(DB_PATH), "bm25_chunks.json")
+=======
+>>>>>>> ee4b3754dc03a171c2fb3c3c644a2fe4739e6cb1
 
 chroma_client = chromadb.PersistentClient(path=DB_PATH)
 collection = chroma_client.get_or_create_collection(name="pdf_documents")
 
+<<<<<<< HEAD
 ##small helpers
 
+=======
+>>>>>>> ee4b3754dc03a171c2fb3c3c644a2fe4739e6cb1
 
 def extract_text(file_path: str) -> str:
     if file_path.endswith(".txt"):
@@ -41,6 +50,7 @@ def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[str]
         start += chunk_size - overlap
     return chunks
 
+<<<<<<< HEAD
 def load_chunk_records()->list[dict]:
     if not os.path.exists(BM25_STORE_PATH):
         return []
@@ -113,6 +123,23 @@ def ingest_document(file_path: str):
     count = store_chunks(file_name=file_name, chunk_entries=chunk_entries)
     print(f"Successfully ingested {count} chunks from '{file_name}' into ChromaDB + BM25 store!")
     return count
+=======
+def ingest_document(file_path: str):
+    print(f"Reading {file_path}...")
+    raw_text = extract_text(file_path)
+    chunks = chunk_text(raw_text, chunk_size=500, overlap=50)
+    
+    file_name = os.path.basename(file_path)
+    ids = [f"{file_name}_chunk_{i}" for i in range(len(chunks))]
+    metadatas = [{"source": file_name, "chunk_index": i} for i in range(len(chunks))]
+
+    collection.add(
+        ids=ids,
+        documents=chunks,
+        metadatas=metadatas
+    )
+    print(f"Successfully ingested {len(chunks)} chunks from '{file_name}' into ChromaDB!")
+>>>>>>> ee4b3754dc03a171c2fb3c3c644a2fe4739e6cb1
 
 # to make the system dynamic, in case we take the pdf from the user.
 import io
@@ -121,6 +148,7 @@ from pypdf import PdfReader
 
 
 def ingest_from_bytes(file_bytes: bytes, filename: str) -> int:
+<<<<<<< HEAD
 
    file_name = os.path.basename(filename)
 
@@ -143,6 +171,34 @@ def ingest_from_bytes(file_bytes: bytes, filename: str) -> int:
         raise ValueError("No readable text could be extracted from the file.")
 
    return store_chunks(file_name=file_name, chunk_entries=chunk_entries)
+=======
+    """
+    Ingests raw uploaded bytes from FastAPI directly into ChromaDB.
+    """
+    if filename.endswith(".pdf"):
+        reader = PdfReader(io.BytesIO(file_bytes))
+        raw_text = "\n".join([page.extract_text() for page in reader.pages if page.extract_text()])
+    elif filename.endswith(".txt"):
+        raw_text = file_bytes.decode("utf-8")
+    else:
+        raise ValueError("Unsupported file format")
+
+    if not raw_text.strip():
+        raise ValueError("No readable text could be extracted from the file.")
+
+    chunks = chunk_text(raw_text, chunk_size=500, overlap=50)
+    
+    file_name = os.path.basename(filename)
+    ids = [f"{file_name}_chunk_{i}" for i in range(len(chunks))]
+    metadatas = [{"source": file_name, "chunk_index": i} for i in range(len(chunks))]
+
+    collection.add(
+        ids=ids,
+        documents=chunks,
+        metadatas=metadatas
+    )
+    return len(chunks)
+>>>>>>> ee4b3754dc03a171c2fb3c3c644a2fe4739e6cb1
 
 
 def semantic_search(query: str, top_k: int = 3) -> list[str]:
